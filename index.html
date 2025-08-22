@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIA: The Fun Facts Game</title>
+    <style>
+        /* Basic styling for the game */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #111827; /* Dark blue-gray background */
+            color: #F3F4F6; /* Light gray text */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: #1F2937; /* Darker container background */
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            border: 1px solid #4B5563;
+        }
+
+        h1 {
+            color: #38BDF8; /* Light blue for the title */
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            color: #D1D5DB; /* Lighter gray for paragraphs */
+            margin-bottom: 2rem;
+        }
+
+        .question {
+            font-size: 1.25em;
+            margin-bottom: 1.5rem;
+            color: #E5E7EB;
+        }
+
+        .options button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 2px solid #4B5563;
+            border-radius: 8px;
+            background-color: #374151; /* Gray for buttons */
+            color: #F3F4F6;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .options button:hover:not(:disabled) {
+            background-color: #4B5563;
+            border-color: #6B7280;
+        }
+        
+        .options button:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .feedback {
+            margin-top: 1.5rem;
+            font-size: 1.1em;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .correct {
+            color: #34D399; /* Green for correct */
+            background-color: rgba(16, 185, 129, 0.1);
+        }
+
+        .incorrect {
+            color: #F87171; /* Red for incorrect */
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+        .hidden {
+            display: none;
+        }
+        
+        .action-button {
+            background-color: #38BDF8;
+            color: #111827;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            transition: background-color 0.3s;
+        }
+        
+        .action-button:hover {
+            background-color: #7DD3FC;
+        }
+
+        /* Styling for the mini-games */
+        .mini-game {
+            border: 2px dashed #4B5563;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+            background-color: #374151;
+        }
+        
+        .mini-game h3 {
+            color: #7DD3FC;
+        }
+
+        .mini-game input {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #6B7280;
+            background-color: #1F2937;
+            color: #F3F4F6;
+            margin: 0 10px;
+            width: 80px;
+            text-align: center;
+        }
+        
+        #dice {
+            font-size: 3em;
+            margin: 20px;
+            animation: shake 0.5s infinite;
+            display: inline-block;
+        }
+        
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>CIA: The Fun Facts Game</h1>
+    <p>Test your knowledge about the world's most famous intelligence agency!</p>
+    
+    <div id="game-area">
+        <div id="quiz-question">
+            <div class="question" id="question-text"></div>
+            <div class="options" id="options-buttons"></div>
+            <div class="feedback" id="feedback-text"></div>
+        </div>
+        <button onclick="nextQuestion()" class="hidden action-button" id="next-btn">Next Question</button>
+    </div>
+
+    <div id="consolation-game" class="mini-game hidden">
+        <h3>Uh oh! A small misstep...</h3>
+        <p>To continue your mission, solve this simple calculation.</p>
+        <p id="consolation-question"></p>
+        <input type="number" id="consolation-answer" placeholder="Answer">
+        <button onclick="checkConsolation()" class="action-button">Submit</button>
+        <div class="feedback" id="consolation-feedback"></div>
+    </div>
+
+    <div id="dice-game" class="mini-game hidden">
+        <h3>A Matter of Luck!</h3>
+        <p>Your intel was wrong. Roll the dice for a second chance!</p>
+        <p>If you get an **even** number, you can continue. Good luck, agent.</p>
+        <div id="dice">🎲</div>
+        <button onclick="rollDice()" class="action-button">Roll!</button>
+        <div class="feedback" id="dice-feedback"></div>
+    </div>
+    
+    <div id="end-screen" class="hidden">
+        <h2>Mission Complete!</h2>
+        <p id="final-score"></p>
+        <button onclick="startGame()" class="action-button">Play Again</button>
+    </div>
+</div>
+
+<script>
+    // The questions for the quiz
+    const questions = [
+        {
+            question: "In the 1960s, the CIA launched 'Acoustic Kitty', a project to...",
+            options: ["Form a rock band made of agents", "Turn a real cat into a listening device", "Develop a new silent helicopter", "Teach cats to deliver secret messages"],
+            answer: "Turn a real cat into a listening device"
+        },
+        {
+            question: "The famous statue at CIA Headquarters has a secret code that nobody has fully solved. What is it called?",
+            options: ["The Thinker 2.0", "The Silent Sentinel", "Kryptos", "Agent X"],
+            answer: "Kryptos"
+        },
+        {
+            question: "What is the official motto of the CIA?",
+            options: ["'We were never here.'", "'The world's best hide-and-seek champions.'", "'And ye shall know the truth, and the truth shall make you free.'", "'Shaken, not stirred.'"],
+            answer: "'And ye shall know the truth, and the truth shall make you free.'"
+        },
+        {
+            question: "What is a 'dead drop' in spy terminology?",
+            options: ["When a spy falls asleep on the job", "A failed parachute jump", "A secret location to exchange items without meeting", "A very boring spy party"],
+            answer: "A secret location to exchange items without meeting"
+        },
+        {
+            question: "The CIA once developed a spy camera small enough to be carried by a...",
+            options: ["Pigeon", "Dragonfly", "Mouse", "Squirrel"],
+            answer: "Dragonfly"
+        },
+        {
+            question: "What was the primary goal of the declassified 'Project MKUltra'?",
+            options: ["To create the perfect invisible ink", "To build a weather-controlling machine", "To conduct mind control experiments", "To train psychic spies"],
+            answer: "To conduct mind control experiments"
+        },
+        {
+            question: "The CIA has its own museum, but there's a catch. What is it?",
+            options: ["All the exhibits are invisible", "You have to solve a riddle to enter", "It's not open to the public", "It's located inside a Starbucks"],
+            answer: "It's not open to the public"
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let incorrectStreak = 0; // To alternate between mini-games
+
+    // Getting HTML elements
+    const gameArea = document.getElementById('game-area');
+    const questionText = document.getElementById('question-text');
+    const optionsButtons = document.getElementById('options-buttons');
+    const feedbackText = document.getElementById('feedback-text');
+    const nextBtn = document.getElementById('next-btn');
+    const endScreen = document.getElementById('end-screen');
+    const finalScore = document.getElementById('final-score');
+    
+    const consolationGameDiv = document.getElementById('consolation-game');
+    const consolationQuestionP = document.getElementById('consolation-question');
+    const consolationAnswerInput = document.getElementById('consolation-answer');
+    const consolationFeedback = document.getElementById('consolation-feedback');
+
+    const diceGameDiv = document.getElementById('dice-game');
+    const diceFeedback = document.getElementById('dice-feedback');
+
+    // Function to start or restart the game
+    function startGame() {
+        currentQuestionIndex = 0;
+        score = 0;
+        incorrectStreak = 0;
+        endScreen.classList.add('hidden');
+        gameArea.classList.remove('hidden');
+        consolationGameDiv.classList.add('hidden');
+        diceGameDiv.classList.add('hidden');
+        showQuestion();
+    }
+
+    // Function to display the current question
+    function showQuestion() {
+        feedbackText.textContent = '';
+        nextBtn.classList.add('hidden');
+        
+        const currentQuestion = questions[currentQuestionIndex];
+        questionText.textContent = currentQuestion.question;
+        optionsButtons.innerHTML = '';
+        
+        currentQuestion.options.forEach(option => {
+            const button = document.createElement('button');
+            button.textContent = option;
+            button.onclick = () => checkAnswer(option, currentQuestion.answer);
+            optionsButtons.appendChild(button);
+        });
+    }
+
+    // Function to check the selected answer
+    function checkAnswer(selected, correct) {
+        // Disable all option buttons after an answer is chosen
+        optionsButtons.querySelectorAll('button').forEach(button => {
+            button.disabled = true;
+            if(button.textContent === correct) {
+                button.style.borderColor = '#34D399'; // Highlight correct answer
+            }
+        });
+
+        if (selected === correct) {
+            feedbackText.textContent = "Correct! You're a natural-born spy.";
+            feedbackText.className = 'feedback correct';
+            score++;
+            nextBtn.classList.remove('hidden');
+        } else {
+            feedbackText.textContent = `Incorrect. The correct intel was: "${correct}".`;
+            feedbackText.className = 'feedback incorrect';
+            incorrectStreak++;
+            // Alternate between the math game and the dice game
+            if (incorrectStreak % 2 !== 0) {
+                setTimeout(showConsolationGame, 1500);
+            } else {
+                setTimeout(showDiceGame, 1500);
+            }
+        }
+    }
+    
+    // Function to move to the next question
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            showQuestion();
+        } else {
+            showEndScreen();
+        }
+    }
+
+    // Function to show the end screen
+    function showEndScreen() {
+        gameArea.classList.add('hidden');
+        endScreen.classList.remove('hidden');
+        finalScore.textContent = `You scored ${score} out of ${questions.length}. Not bad, agent!`;
+    }
+
+    // --- MINI-GAMES LOGIC ---
+
+    // Math consolation game
+    function showConsolationGame() {
+        gameArea.classList.add('hidden');
+        consolationGameDiv.classList.remove('hidden');
+        
+        const num1 = Math.floor(Math.random() * 10) + 1;
+        const num2 = Math.floor(Math.random() * 5) + 1;
+        const operator = Math.random() < 0.5 ? '+' : '*';
+        let result = (operator === '+') ? num1 + num2 : num1 * num2;
+
+        consolationGameDiv.dataset.result = result;
+        consolationQuestionP.textContent = `What is ${num1} ${operator} ${num2}?`;
+        consolationAnswerInput.value = '';
+        consolationFeedback.textContent = '';
+    }
+
+    function checkConsolation() {
+        const userAnswer = parseInt(consolationAnswerInput.value);
+        const correctResult = parseInt(consolationGameDiv.dataset.result);
+
+        if (userAnswer === correctResult) {
+            consolationFeedback.textContent = 'Correct! Mission continues.';
+            consolationFeedback.className = 'feedback correct';
+            setTimeout(() => {
+                consolationGameDiv.classList.add('hidden');
+                gameArea.classList.remove('hidden');
+                nextQuestion();
+            }, 1500);
+        } else {
+            consolationFeedback.textContent = 'Wrong calculation. Mission failed.';
+            consolationFeedback.className = 'feedback incorrect';
+            setTimeout(showEndScreen, 2000);
+        }
+    }
+
+    // Dice roll game
+    function showDiceGame() {
+        gameArea.classList.add('hidden');
+        diceGameDiv.classList.remove('hidden');
+        diceFeedback.textContent = '';
+        document.getElementById('dice').textContent = '🎲';
+    }
+
+    function rollDice() {
+        const roll = Math.floor(Math.random() * 6) + 1;
+        document.getElementById('dice').textContent = roll;
+        document.getElementById('dice').style.animation = 'none'; // Stop shaking
+
+        if (roll % 2 === 0) {
+            diceFeedback.textContent = `You rolled a ${roll}! Lady Luck is on your side. Continue.`;
+            diceFeedback.className = 'feedback correct';
+            setTimeout(() => {
+                diceGameDiv.classList.add('hidden');
+                gameArea.classList.remove('hidden');
+                nextQuestion();
+            }, 2000);
+        } else {
+            diceFeedback.textContent = `You rolled a ${roll}. An odd number... your luck ran out. Mission failed.`;
+            diceFeedback.className = 'feedback incorrect';
+            setTimeout(showEndScreen, 2000);
+        }
+    }
+
+    // Start the game when the page loads
+    startGame();
+</script>
+
+</body>
+</html>
+
